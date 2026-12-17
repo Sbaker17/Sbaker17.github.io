@@ -73,6 +73,35 @@
 		.chart-caption { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
 		.chart-caption strong { display: block; color: var(--navy); font-family: var(--display); font-size: 18px; text-transform: uppercase; }
 		.chart-caption span { color: var(--muted); font-size: 12px; }
+		.chart-caption p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+		.view-tabs { display: flex; gap: 2px; margin: 28px 0 0; border-bottom: 3px solid var(--navy); }
+		.view-tab { min-height: 44px; padding: 0 20px; border: 0; background: #d7e5ea; color: var(--navy); cursor: pointer; font: 600 12px var(--mono); text-transform: uppercase; }
+		.view-tab[aria-selected="true"] { background: var(--navy); color: var(--white); }
+		.view-panel[hidden] { display: none; }
+		.story-section { padding: 38px 0 48px; border-top: 1px solid var(--line); }
+		.story-section h2 { margin: 0 0 16px; color: var(--navy); font: 600 30px/1.1 var(--display); text-transform: uppercase; }
+		.story-section h3 { margin: 28px 0 8px; color: var(--navy); font: 600 22px/1.2 var(--display); text-transform: uppercase; }
+		.story-section p, .story-section li { max-width: 860px; color: #344c60; font-size: 14px; }
+		.story-section p { margin: 10px 0 14px; }
+		.story-section ul { padding-left: 20px; }
+		.story-kicker { display: block; margin-bottom: 9px; color: var(--red); font: 500 10px var(--mono); text-transform: uppercase; }
+		.question-card { margin: 24px 0; padding: 20px 24px; border-left: 4px solid var(--cyan); background: var(--white); }
+		.question-card strong { display: block; margin-bottom: 6px; color: var(--navy); font: 600 19px/1.3 var(--display); text-transform: uppercase; }
+		.story-callout { margin: 18px 0; padding: 16px 20px; border-left: 3px solid var(--orange); background: #fff8eb; color: #344c60; font-size: 13px; }
+		.story-figure { margin: 24px 0; border: 1px solid var(--line); background: var(--white); }
+		.story-figure img { display: block; width: 100%; height: auto; }
+		.story-figure figcaption { padding: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+		.story-figure figcaption strong { display: block; color: var(--navy); font: 600 17px var(--display); text-transform: uppercase; }
+		.player-example { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); gap: 20px; align-items: center; margin: 22px 0; padding: 16px; border: 1px solid var(--line); background: var(--white); }
+		.player-example img { display: block; width: 100%; height: auto; }
+		.player-example p { margin: 0; }
+		.story-chart { margin: 24px 0; }
+		.story-chart .chart-card { max-width: 100%; }
+		.references { padding-left: 20px; }
+		.references li { margin: 0 0 10px; overflow-wrap: anywhere; font-size: 12px; }
+		.references a { color: #126d86; }
+		.code-intro { margin: 20px 0; padding: 16px 20px; border-left: 3px solid var(--cyan); background: var(--white); color: var(--muted); font-size: 13px; }
+		.notebook-frame { display: block; width: 100%; height: min(80vh, 1000px); border: 1px solid var(--line); background: var(--white); }
 		.method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 		.method-card { min-height: 150px; padding: 20px; border-top: 3px solid var(--cyan); background: var(--white); }
 		.method-card:nth-child(2) { border-top-color: var(--orange); }
@@ -97,6 +126,9 @@
 			.section-heading { grid-template-columns: 1fr; gap: 7px; }
 			.chart-grid, .method-grid { grid-template-columns: 1fr; }
 			.chart-card.wide { grid-column: auto; }
+			.player-example { grid-template-columns: 1fr; }
+			.view-tab { flex: 1; padding: 0 10px; }
+			.notebook-frame { height: 75vh; }
 		}
 	</style>
 </head>
@@ -109,8 +141,8 @@
 			</a>
 			<nav aria-label="Data project navigation">
 				<a href="index.html">Home</a>
-				<a href="#analysis">Analysis</a>
-				<a href="#methodology">Methodology</a>
+				<a href="#notebook-view">Story</a>
+				<a href="#notebook-view" data-open-code>Notebook &amp; code</a>
 				<a href="https://github.com/Sbaker17/Data_History_Project" target="_blank" rel="noopener">GitHub ↗</a>
 			</nav>
 		</div>
@@ -120,11 +152,11 @@
 		<div class="hero-inner">
 			<div>
 				<div class="eyebrow">Statcast Era · 2015–2026</div>
-				<h1>Pitching Health &amp; Workload</h1>
-				<p class="hero-summary">A historical data analysis of MLB starting-pitcher arm injuries, fastball velocity, pitch tempo, and the performance tradeoffs reshaping modern pitching.</p>
+				<h1>MLB Starting-Pitcher Injuries and Workload in the Statcast Era (2015-2026)</h1>
+				<p class="hero-summary">From 2015 through 2026, how did arm-related injured-list (IL) burden and starting-pitcher workload change alongside fastball velocity and new rule implementation?</p>
 				<div class="hero-actions">
-					<a class="button" href="#analysis">View analysis</a>
-					<a class="button secondary" href="Project (1).html">Open full notebook</a>
+					<a class="button" href="#notebook-view">Read the story</a>
+					<a class="button secondary" href="#notebook-view" data-open-code>Show code</a>
 				</div>
 			</div>
 			<aside class="hero-meta" aria-label="Project details">
@@ -136,66 +168,14 @@
 	</section>
 
 	<main>
-		<section class="stats" aria-label="Key statistics">
-			<article class="stat"><span>Pitcher seasons</span><strong>2015–26</strong><em>Full Statcast span</em></article>
-			<article class="stat"><span>Top velocity tier</span><strong>26.9%</strong><em>K% at 96+ mph</em></article>
-			<article class="stat"><span>Lowest velocity tier</span><strong>17.1%</strong><em>K% below 90 mph</em></article>
-			<article class="stat"><span>Peak velocity</span><strong>93.4 mph</strong><em>Mean fastball trend</em></article>
-		</section>
-
-		<section class="section" id="analysis">
-			<div class="section-heading">
-				<span class="section-number">01 / Injury Burden</span>
-				<div><h2>Velocity rises as injury burden changes</h2><p class="finding">Arm-related injured-list stints and mean fastball velocity are tracked across the Statcast era, with the 2020 shortened season and pitch-clock seasons separated for context.</p></div>
-			</div>
-			<div class="chart-grid">
-				<article class="chart-card wide">
-					<img src="assets/project-figure-3.png" alt="Arm-related injured-list burden and mean fastball velocity by season">
-					<div class="chart-caption"><strong>Figure 1 — IL burden and velocity</strong><span>Arm-related stints per 100 pitcher-seasons, 2015–2026.</span></div>
-				</article>
-				<article class="chart-card">
-					<img src="assets/project-figure-5.png" alt="Starting-pitcher workload by innings threshold">
-					<div class="chart-caption"><strong>Figure 2 — Innings workload</strong><span>Starting-pitcher seasons reaching 100, 150, 180, and 200 innings.</span></div>
-				</article>
-				<article class="chart-card">
-					<img src="assets/project-figure-7.png" alt="Strikeout, walk, and ground ball rates by velocity tier">
-					<div class="chart-caption"><strong>Figure 3 — Performance outcomes</strong><span>K%, BB%, and GB% across fastball velocity tiers.</span></div>
-				</article>
-			</div>
-		</section>
-
-		<section class="section">
-			<div class="section-heading">
-				<span class="section-number">02 / Rule Changes</span>
-				<div><h2>The pitch-clock effect</h2><p class="finding">Pitch tempo, velocity, and injury prevalence are examined together to distinguish 2023–2026 patterns from the pre-clock period.</p></div>
-			</div>
-			<div class="chart-grid">
-				<article class="chart-card wide">
-					<img src="assets/project-figure-10.png" alt="Pitching-related injured-list prevalence by velocity and tempo">
-					<div class="chart-caption"><strong>Figure 6 — Velocity, tempo, and injury</strong><span>Pre-pitch-clock and pitch-clock eras compared across pitch tempo and velocity tiers.</span></div>
-				</article>
-				<article class="chart-card">
-					<img src="assets/project-figure-9.png" alt="Pitching-related IL prevalence by tempo reduction group">
-					<div class="chart-caption"><strong>Figure 5 — Tempo reductions</strong><p>Matched-pitcher comparison of 2022 to 2023 tempo changes.</p></div>
-				</article>
-				<article class="chart-card">
-					<img src="assets/project-figure-8.png" alt="Arm injury prevalence by velocity and spin tiers">
-					<div class="chart-caption"><strong>Figure 4 — Velocity and spin</strong><span>Arm-related injured-list prevalence across fastball velocity and spin tiers.</span></div>
-				</article>
-			</div>
-		</section>
-
-		<section class="section" id="methodology">
-			<div class="section-heading">
-				<span class="section-number">03 / Methodology</span>
-				<div><h2>How the analysis was built</h2></div>
-			</div>
-			<div class="method-grid">
-				<article class="method-card"><h3>Data scope</h3><p>Combined starting-pitcher Statcast data, injury records, and season-level workload measures for 2015–2026.</p></article>
-				<article class="method-card"><h3>Measures</h3><p>Arm-related IL stints per 100 pitcher-seasons, innings thresholds, velocity tiers, strikeout rates, and pitch tempo.</p></article>
-				<article class="method-card"><h3>Interpretation</h3><p>Descriptive trends and grouped comparisons are used to identify patterns; the project does not claim that one factor alone caused injuries.</p></article>
-			</div>
-		</section>
+		<div class="view-tabs" role="tablist" aria-label="Project view">
+			<button class="view-tab" id="story-tab" type="button" role="tab" aria-selected="true" aria-controls="notebook-view">Project story</button>
+			<button class="view-tab" id="code-tab" type="button" role="tab" aria-selected="false" aria-controls="notebook-view" tabindex="-1">Show code</button>
+		</div>
+		<p class="code-intro">Code is hidden by default. Select <strong>Show code</strong> to view the notebook cells.</p>
+		<div class="view-panel" id="notebook-view" role="tabpanel" aria-labelledby="story-tab">
+			<iframe class="notebook-frame" src="Project%20(1).html" title="Complete project notebook with code hidden by default"></iframe>
+		</div>
 	</main>
 
 	<footer>
@@ -204,5 +184,90 @@
 			<a href="https://github.com/Sbaker17/Data_History_Project" target="_blank" rel="noopener">View source repository ↗</a>
 		</div>
 	</footer>
+	<script>
+		const tabs = document.querySelectorAll('[role="tab"]');
+		function selectTab(tab) {
+			tabs.forEach((item) => {
+				const selected = item === tab;
+				item.setAttribute('aria-selected', String(selected));
+				item.tabIndex = selected ? 0 : -1;
+			});
+			document.querySelector('#notebook-view').setAttribute('aria-labelledby', tab.id);
+			const frame = document.querySelector('.notebook-frame');
+			if (frame.contentDocument && frame.contentDocument.body) {
+				frame.contentDocument.body.classList.toggle('show-code', tab.id === 'code-tab');
+				frame.style.height = tab.id === 'code-tab' ? 'min(80vh, 1000px)' : frame.contentDocument.documentElement.scrollHeight + 'px';
+			}
+		}
+		const notebookFrame = document.querySelector('.notebook-frame');
+		notebookFrame.addEventListener('load', () => {
+			const notebookDocument = notebookFrame.contentDocument;
+			const theme = notebookDocument.createElement('style');
+			theme.textContent = `
+				body { margin: 0 !important; background: #edf4f6 !important; color: #10263d !important; font-family: Manrope, Arial, sans-serif !important; line-height: 1.7 !important; }
+				.jp-Notebook { background: transparent !important; color: inherit !important; }
+				main { width: min(100% - 36px, 1000px) !important; margin: 26px auto !important; padding: 46px 58px !important; background: #f7fbff !important; box-shadow: 0 14px 34px rgb(13 45 79 / 10%) !important; }
+				.jp-Cell { border: 0 !important; }
+				.jp-RenderedMarkdown { color: #344c60 !important; font-family: Manrope, Arial, sans-serif !important; line-height: 1.75 !important; }
+				.jp-RenderedMarkdown h1, .jp-RenderedMarkdown h2, .jp-RenderedMarkdown h3 { color: #0d2d4f !important; font-family: Oswald, Impact, sans-serif !important; }
+				.jp-RenderedMarkdown h1 { font-size: 2.5rem !important; }
+				.jp-RenderedMarkdown h2 { font-size: 1.8rem !important; }
+				.jp-RenderedMarkdown h3 { font-size: 1.35rem !important; }
+				.jp-RenderedMarkdown a { color: #126d86 !important; }
+				.jp-RenderedMarkdown img, .jp-OutputArea img { max-width: 100% !important; height: auto !important; }
+				.jp-CodeCell .jp-InputArea { display: none !important; }
+				body.show-code .jp-CodeCell .jp-InputArea { display: block !important; }
+				@media (max-width: 700px) { main { padding: 28px 20px !important; } .jp-RenderedMarkdown h1 { font-size: 2rem !important; } }
+			`;
+			notebookDocument.head.appendChild(theme);
+			const spelling = new Map([
+				['layed', 'laid'], ['statisics', 'statistics'], ['immediatly', 'immediately'],
+				['noticibly', 'noticeably'], ['demandind', 'demanding'], ['reffered', 'referred'],
+				['percieved', 'perceived'], ['forcussed', 'focused'], ['pithcers', 'pitchers'],
+				['hight', 'high'], ['effeciency', 'efficiency'], ['exageration', 'exaggeration'],
+				['definitly', 'definitely'], ['shortcommings', 'shortcomings'], ['consistant', 'consistent'],
+				['veloctiy', 'velocity'], ['dfferent', 'different'], ['statcast', 'Statcast'],
+				['hawkeye', 'Hawk-Eye']
+			]);
+			const walker = notebookDocument.createTreeWalker(notebookDocument.querySelector('.jp-Notebook'), NodeFilter.SHOW_TEXT);
+			let node;
+			while ((node = walker.nextNode())) {
+				if (node.parentElement.closest('.jp-CodeCell')) continue;
+				node.textContent = node.textContent.replace(/\bthere velocity\b/gi, (phrase) => phrase[0] === 'T' ? 'Their velocity' : 'their velocity');
+				node.textContent = node.textContent.replace(/\bground work\b/gi, (phrase) => phrase[0] === 'G' ? 'Groundwork' : 'groundwork');
+				node.textContent = node.textContent.replace(/\bball park\b/gi, 'ballpark');
+				node.textContent = node.textContent.replace(/\b[\w-]+\b/g, (word) => {
+					const corrected = spelling.get(word.toLowerCase());
+					if (!corrected) return word;
+					return word[0] === word[0].toUpperCase()
+						? corrected[0].toUpperCase() + corrected.slice(1)
+						: corrected;
+				});
+			}
+			if (document.querySelector('#code-tab').getAttribute('aria-selected') === 'true') {
+				notebookDocument.body.classList.add('show-code');
+				notebookFrame.style.height = 'min(80vh, 1000px)';
+			} else {
+				notebookFrame.style.height = notebookDocument.documentElement.scrollHeight + 'px';
+			}
+		});
+		tabs.forEach((tab, index) => {
+			tab.addEventListener('click', () => selectTab(tab));
+			tab.addEventListener('keydown', (event) => {
+				if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+					event.preventDefault();
+					const direction = event.key === 'ArrowRight' ? 1 : -1;
+					const nextTab = tabs[(index + direction + tabs.length) % tabs.length];
+					selectTab(nextTab);
+					nextTab.focus();
+				}
+			});
+		});
+		document.querySelectorAll('[data-open-code]').forEach((link) => {
+			link.addEventListener('click', () => {
+				selectTab(document.querySelector('#code-tab'));
+			});
+		});
+	</script>
 </body>
 </html>
