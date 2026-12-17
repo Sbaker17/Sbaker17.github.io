@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="MLB starting-pitcher injuries and workload in the Statcast era.">
+	<title>Pitching Health | Samuel Baker</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--navy: #071e38;
+			--navy-2: #0d2d4f;
+			--cyan: #29c3d9;
+			--red: #ef4f56;
+			--orange: #f28a38;
+			--gold: #f0c45a;
+			--white: #f7fbff;
+			--pale: #e8f3f6;
+			--ink: #10263d;
+			--muted: #5d7283;
+			--line: #cad8df;
+			--mono: "DM Mono", monospace;
+			--sans: "Manrope", sans-serif;
+			--display: "Oswald", Impact, sans-serif;
+		}
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; }
+		body { margin: 0; color: var(--ink); background: #edf4f6; font-family: var(--sans); line-height: 1.55; }
+		a { color: inherit; }
+		a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+		.topbar { background: var(--navy); border-bottom: 3px solid var(--cyan); color: var(--white); }
+		.topbar-inner { width: min(1180px, calc(100% - 40px)); min-height: 68px; display: flex; align-items: center; justify-content: space-between; margin: 0 auto; }
+		.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+		.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--cyan); border-radius: 50%; color: var(--white); font-family: var(--display); font-size: 17px; }
+		.brand-copy { display: grid; line-height: 1.05; }
+		.brand-copy strong { font-family: var(--display); font-size: 20px; letter-spacing: .04em; text-transform: uppercase; }
+		.brand-copy span { color: #9dc4d2; font: 500 9px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+		nav { display: flex; gap: 24px; }
+		nav a { color: #c9dce5; font: 600 12px var(--sans); text-decoration: none; }
+		nav a:hover { color: var(--cyan); }
+		.hero { position: relative; overflow: hidden; background: linear-gradient(118deg, var(--navy) 0%, var(--navy-2) 72%, #174d67 100%); color: var(--white); }
+		.hero::before { position: absolute; right: -70px; top: -190px; width: 480px; height: 480px; border: 1px solid rgb(41 195 217 / 28%); border-radius: 50%; box-shadow: 0 0 0 42px rgb(41 195 217 / 4%), 0 0 0 84px rgb(41 195 217 / 4%); content: ""; }
+		.hero-inner { position: relative; width: min(1180px, calc(100% - 40px)); display: grid; grid-template-columns: minmax(0, 720px) 1fr; gap: 50px; align-items: end; min-height: 390px; margin: 0 auto; padding: 64px 0 58px; }
+		.eyebrow { display: flex; align-items: center; gap: 10px; color: var(--cyan); font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+		.eyebrow::before { width: 34px; height: 3px; background: var(--red); content: ""; }
+		h1 { max-width: 760px; margin: 16px 0 18px; font-family: var(--display); font-size: clamp(50px, 7vw, 82px); line-height: .96; letter-spacing: -.01em; text-transform: uppercase; }
+		.hero-summary { max-width: 650px; margin: 0; color: #c9dae4; font-size: 16px; }
+		.hero-actions { display: flex; gap: 10px; margin-top: 24px; }
+		.button { display: inline-flex; min-height: 42px; align-items: center; padding: 0 15px; border: 1px solid var(--cyan); background: var(--cyan); color: var(--navy); font-size: 12px; font-weight: 800; text-decoration: none; }
+		.button.secondary { background: transparent; color: var(--white); }
+		.hero-meta { align-self: start; justify-self: end; width: 210px; margin-top: 10px; border-top: 3px solid var(--cyan); background: rgb(7 30 56 / 70%); }
+		.hero-meta div { padding: 13px 15px; border-bottom: 1px solid rgb(255 255 255 / 10%); }
+		.hero-meta span { display: block; color: #91abb9; font: 500 9px var(--mono); text-transform: uppercase; }
+		.hero-meta strong { display: block; margin-top: 3px; font-family: var(--display); font-size: 22px; text-transform: uppercase; }
+		main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+		.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: -32px 0 42px; border: 1px solid var(--line); background: var(--white); box-shadow: 0 14px 34px rgb(13 45 79 / 10%); }
+		.stat { min-height: 120px; padding: 20px 22px; border-right: 1px solid var(--line); }
+		.stat:last-child { border-right: 0; }
+		.stat span { display: block; color: var(--muted); font: 500 10px var(--mono); text-transform: uppercase; }
+		.stat strong { display: block; margin: 8px 0 2px; color: var(--navy); font-family: var(--display); font-size: 38px; line-height: 1; }
+		.stat em { color: var(--red); font: normal 700 11px var(--sans); }
+		.section { padding: 42px 0 56px; border-top: 1px solid var(--line); }
+		.section-heading { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: end; margin-bottom: 22px; }
+		.section-number { color: var(--red); font: 500 11px var(--mono); text-transform: uppercase; }
+		h2 { margin: 0; color: var(--navy); font-family: var(--display); font-size: 38px; line-height: 1.05; text-transform: uppercase; }
+		.finding { max-width: 760px; margin: 10px 0 0; color: var(--muted); }
+		.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+		.chart-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); background: var(--white); }
+		.chart-card.wide { grid-column: 1 / -1; }
+		.chart-card img { display: block; width: 100%; height: auto; }
+		.chart-caption { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+		.chart-caption strong { display: block; color: var(--navy); font-family: var(--display); font-size: 18px; text-transform: uppercase; }
+		.chart-caption span { color: var(--muted); font-size: 12px; }
+		.method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+		.method-card { min-height: 150px; padding: 20px; border-top: 3px solid var(--cyan); background: var(--white); }
+		.method-card:nth-child(2) { border-top-color: var(--orange); }
+		.method-card:nth-child(3) { border-top-color: var(--red); }
+		.method-card h3 { margin: 0 0 8px; color: var(--navy); font-family: var(--display); font-size: 20px; text-transform: uppercase; }
+		.method-card p { margin: 0; color: var(--muted); font-size: 12px; }
+		footer { background: var(--navy); color: #bed0da; }
+		.footer-inner { width: min(1180px, calc(100% - 40px)); display: flex; justify-content: space-between; gap: 20px; margin: 0 auto; padding: 24px 0; font-size: 12px; }
+		.footer-inner a { color: var(--cyan); font-weight: 800; text-decoration: none; }
+		@media (max-width: 760px) {
+			.topbar-inner, .hero-inner, main, .footer-inner { width: min(100% - 28px, 1180px); }
+			.topbar-inner { min-height: 62px; }
+			nav { gap: 12px; }
+			nav a { font-size: 10px; }
+			nav a:first-child { display: none; }
+			.hero-inner { grid-template-columns: 1fr; min-height: 420px; }
+			.hero-meta { display: none; }
+			h1 { font-size: 48px; }
+			.stats { grid-template-columns: 1fr 1fr; margin-top: 18px; }
+			.stat:nth-child(2) { border-right: 0; }
+			.stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+			.section-heading { grid-template-columns: 1fr; gap: 7px; }
+			.chart-grid, .method-grid { grid-template-columns: 1fr; }
+			.chart-card.wide { grid-column: auto; }
+		}
+	</style>
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-inner">
+			<a class="brand" href="index.html" aria-label="Back to Samuel Baker portfolio">
+				<span class="brand-mark">SB</span>
+				<span class="brand-copy"><strong>Portfolio</strong><span>Samuel Baker</span></span>
+			</a>
+			<nav aria-label="Data project navigation">
+				<a href="index.html">Home</a>
+				<a href="#analysis">Analysis</a>
+				<a href="#methodology">Methodology</a>
+				<a href="https://github.com/Sbaker17/Data_History_Project" target="_blank" rel="noopener">GitHub ↗</a>
+			</nav>
+		</div>
+	</header>
+
+	<section class="hero">
+		<div class="hero-inner">
+			<div>
+				<div class="eyebrow">Statcast Era · 2015–2026</div>
+				<h1>Pitching Health &amp; Workload</h1>
+				<p class="hero-summary">A historical data analysis of MLB starting-pitcher arm injuries, fastball velocity, pitch tempo, and the performance tradeoffs reshaping modern pitching.</p>
+				<div class="hero-actions">
+					<a class="button" href="#analysis">View analysis</a>
+					<a class="button secondary" href="Project (1).html">Open full notebook</a>
+				</div>
+			</div>
+			<aside class="hero-meta" aria-label="Project details">
+				<div><span>Course</span><strong>History 280</strong></div>
+				<div><span>Institution</span><strong>Denison</strong></div>
+				<div><span>Data span</span><strong>12 seasons</strong></div>
+			</aside>
+		</div>
+	</section>
+
+	<main>
+		<section class="stats" aria-label="Key statistics">
+			<article class="stat"><span>Pitcher seasons</span><strong>2015–26</strong><em>Full Statcast span</em></article>
+			<article class="stat"><span>Top velocity tier</span><strong>26.9%</strong><em>K% at 96+ mph</em></article>
+			<article class="stat"><span>Lowest velocity tier</span><strong>17.1%</strong><em>K% below 90 mph</em></article>
+			<article class="stat"><span>Peak velocity</span><strong>93.4 mph</strong><em>Mean fastball trend</em></article>
+		</section>
+
+		<section class="section" id="analysis">
+			<div class="section-heading">
+				<span class="section-number">01 / Injury Burden</span>
+				<div><h2>Velocity rises as injury burden changes</h2><p class="finding">Arm-related injured-list stints and mean fastball velocity are tracked across the Statcast era, with the 2020 shortened season and pitch-clock seasons separated for context.</p></div>
+			</div>
+			<div class="chart-grid">
+				<article class="chart-card wide">
+					<img src="assets/project-figure-3.png" alt="Arm-related injured-list burden and mean fastball velocity by season">
+					<div class="chart-caption"><strong>Figure 1 — IL burden and velocity</strong><span>Arm-related stints per 100 pitcher-seasons, 2015–2026.</span></div>
+				</article>
+				<article class="chart-card">
+					<img src="assets/project-figure-5.png" alt="Starting-pitcher workload by innings threshold">
+					<div class="chart-caption"><strong>Figure 2 — Innings workload</strong><span>Starting-pitcher seasons reaching 100, 150, 180, and 200 innings.</span></div>
+				</article>
+				<article class="chart-card">
+					<img src="assets/project-figure-7.png" alt="Strikeout, walk, and ground ball rates by velocity tier">
+					<div class="chart-caption"><strong>Figure 3 — Performance outcomes</strong><span>K%, BB%, and GB% across fastball velocity tiers.</span></div>
+				</article>
+			</div>
+		</section>
+
+		<section class="section">
+			<div class="section-heading">
+				<span class="section-number">02 / Rule Changes</span>
+				<div><h2>The pitch-clock effect</h2><p class="finding">Pitch tempo, velocity, and injury prevalence are examined together to distinguish 2023–2026 patterns from the pre-clock period.</p></div>
+			</div>
+			<div class="chart-grid">
+				<article class="chart-card wide">
+					<img src="assets/project-figure-10.png" alt="Pitching-related injured-list prevalence by velocity and tempo">
+					<div class="chart-caption"><strong>Figure 6 — Velocity, tempo, and injury</strong><span>Pre-pitch-clock and pitch-clock eras compared across pitch tempo and velocity tiers.</span></div>
+				</article>
+				<article class="chart-card">
+					<img src="assets/project-figure-9.png" alt="Pitching-related IL prevalence by tempo reduction group">
+					<div class="chart-caption"><strong>Figure 5 — Tempo reductions</strong><p>Matched-pitcher comparison of 2022 to 2023 tempo changes.</p></div>
+				</article>
+				<article class="chart-card">
+					<img src="assets/project-figure-8.png" alt="Arm injury prevalence by velocity and spin tiers">
+					<div class="chart-caption"><strong>Figure 4 — Velocity and spin</strong><span>Arm-related injured-list prevalence across fastball velocity and spin tiers.</span></div>
+				</article>
+			</div>
+		</section>
+
+		<section class="section" id="methodology">
+			<div class="section-heading">
+				<span class="section-number">03 / Methodology</span>
+				<div><h2>How the analysis was built</h2></div>
+			</div>
+			<div class="method-grid">
+				<article class="method-card"><h3>Data scope</h3><p>Combined starting-pitcher Statcast data, injury records, and season-level workload measures for 2015–2026.</p></article>
+				<article class="method-card"><h3>Measures</h3><p>Arm-related IL stints per 100 pitcher-seasons, innings thresholds, velocity tiers, strikeout rates, and pitch tempo.</p></article>
+				<article class="method-card"><h3>Interpretation</h3><p>Descriptive trends and grouped comparisons are used to identify patterns; the project does not claim that one factor alone caused injuries.</p></article>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="footer-inner">
+			<span>Samuel Baker · History 280 · Denison University</span>
+			<a href="https://github.com/Sbaker17/Data_History_Project" target="_blank" rel="noopener">View source repository ↗</a>
+		</div>
+	</footer>
+</body>
+</html>
